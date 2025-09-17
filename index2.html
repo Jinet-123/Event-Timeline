@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Scheduler</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light p-4" style="background-image: url('https://media.istockphoto.com/id/1461883500/vector/dark-grainy-color-gradient-wave-background-purple-red-yellow-blue-colors-banner-poster-cover.jpg?s=612x612&w=0&k=20&c=xW7oY-iPou94T8fnpkPlGX83IEh-LeUNOZiMXcoXRSg='); background-repeat: no-repeat; background-size: cover;">
+  <div class="container">
+    <a href="./index.html"><button style="margin-left: -50px;" type="button" class="btn btn-outline-warning">Home</button></a>
+    <h2 class="text-center text-white mb-4">Mark Your Event Here</h2>
+
+    <!-- Event Form -->
+    <div class="card p-3 shadow-sm bg-dark mt-5 bg-gradient">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <input type="text" id="eventName" class="form-control" placeholder="Enter Event Name">
+        </div>
+        <div class="col-md-4">
+          <input type="text" id="eventPlace" class="form-control" placeholder="Enter Event Place">
+        </div>
+        <div class="col-md-3">
+          <input type="date" id="eventDate" class="form-control">
+        </div>
+        <div class="col-md-1 text-center">
+          <button class="btn btn-primary w-100" onclick="create()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved Events Table -->
+    <div class="card mt-4 shadow-sm mt-5 bg-dark-subtle">
+      <div class="card-body">
+        <h5 class="mb-3">Saved Events</h5>
+        <table class="table table-bordered table-hover text-center align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Event Name</th>
+              <th>Event Place</th>
+              <th>Scheduled Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dataTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let editIndex = null; 
+
+    function create() {
+      const eventName = document.getElementById("eventName").value.trim();
+      const eventPlace = document.getElementById("eventPlace").value.trim();
+      const eventDate = document.getElementById("eventDate").value.trim();
+
+      if (!eventName || !eventPlace || !eventDate) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      let events = JSON.parse(localStorage.getItem("events")) || [];
+
+      if (editIndex === null) {
+        // Add new
+        events.push({ eventName, eventPlace, eventDate });
+      } else {
+        // Update existing
+        events[editIndex] = { eventName, eventPlace, eventDate };
+        editIndex = null;
+      }
+
+      localStorage.setItem("events", JSON.stringify(events));
+
+      // Reset form
+      document.getElementById("eventName").value = "";
+      document.getElementById("eventPlace").value = "";
+      document.getElementById("eventDate").value = "";
+
+      read();
+    }
+
+    function read() {
+      const tbody = document.getElementById("dataTable");
+      tbody.innerHTML = "";
+      let events = JSON.parse(localStorage.getItem("events")) || [];
+
+      if (events.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">No events added yet</td></tr>`;
+        return;
+      }
+
+      events.forEach((ev, index) => {
+        tbody.innerHTML += `<tr>
+          <td>${ev.eventName}</td>
+          <td>${ev.eventPlace}</td>
+          <td>${ev.eventDate}</td>
+          <td>
+            <button class="btn btn-sm btn-warning me-2" onclick="update(${index})">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="remove(${index})">Delete</button>
+          </td>
+        </tr>`;
+      });
+    }
+
+    function update(index) {
+      let events = JSON.parse(localStorage.getItem("events")) || [];
+      const ev = events[index];
+
+      document.getElementById("eventName").value = ev.eventName;
+      document.getElementById("eventPlace").value = ev.eventPlace;
+      document.getElementById("eventDate").value = ev.eventDate;
+
+      editIndex = index; 
+    }
+
+    function remove(index) {
+      let events = JSON.parse(localStorage.getItem("events")) || [];
+      events.splice(index, 1); 
+      localStorage.setItem("events", JSON.stringify(events));
+      read();
+    }
+
+    read();
+  </script>
+</body>
+</html>
